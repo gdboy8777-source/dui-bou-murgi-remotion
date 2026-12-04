@@ -22,7 +22,7 @@ export const shots2: Shot[] = [
     return <g><Hospital t={t} night />
       {A("doctor", 380, 880, t, {face: 1, pose: t > WF(105, "ডাক্তার") + 20 ? "point" : "fold", emo: "worried", talk: talkF(t, t > WF(105, "ডাক্তার"), 0.55)})}
       {Mv("salma", t, w, 930, -1, {pose: "cradle", emo: "cry", look: [0, 0.8]})}
-      {(() => { const k = t < a + 150 ? w[0][1] + (w[1][1] - w[0][1]) * Math.min(1, Math.max(0, (t - w[0][0]) / (w[1][0] - w[0][0]))) : w[1][1]; return <Actor who="child4" x={k + 10} y={870} t={t} rot={-90} sc={2.4} emo="sleepy" pose="stand" />; })()}</g>; }, {tod: "hosp", flash: true, cam: cam(1.05, 1.3, 1000, 640, 800, 660), tr: "fade"}),
+      {(() => { const k = t < a + 150 ? w[0][1] + (w[1][1] - w[0][1]) * Math.min(1, Math.max(0, (t - w[0][0]) / (w[1][0] - w[0][0]))) : w[1][1]; return <Actor who="child4" x={k + 70} y={745} t={t} rot={-90} sc={2.4} emo="sleepy" pose="stand" />; })()}</g>; }, {tod: "hosp", flash: true, cam: cam(1.05, 1.3, 1000, 640, 800, 660), tr: "fade"}),
   S("s38", LS(106), LS(109), (t) => <g><Hospital t={t} night />
     {A("salma", 1450, 700, t, {sc: 1.8, sit: 1, face: -1, pose: "lap", emo: E(t, [[0, "worried"], [LS(108), "cry"]]), look: [-0.4, 0.8]})}
     {A("doctor", 900, 880, t, {face: 1, pose: "hip", emo: E(t, [[0, "worried"], [WF(108, "উপযুক্ত"), "sad"]]), talk: talkF(t, t < LS(108) + 80, 0.5), look: [0.8, 0.2]})}</g>, {tod: "hosp", flash: true, cam: cam(1.1, 1.4, 1100, 640, 1200, 660)}),

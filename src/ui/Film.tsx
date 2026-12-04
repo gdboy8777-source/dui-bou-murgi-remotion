@@ -40,7 +40,9 @@ const ShotView: React.FC<{s: Shot; from: number; bubbles: boolean}> = ({s, from,
   const t = useCurrentFrame() + from;
   const p = eio(prog(t, s.a, s.b));
   const cm = s.cam ?? {z: [1, 1], cx: [W / 2, W / 2], cy: [H / 2, H / 2]};
-  const z = lerp(cm.z[0], cm.z[1], p), cx = lerp(cm.cx[0], cm.cx[1], p) + noise(t / 55, 1) * 3, cy = lerp(cm.cy[0], cm.cy[1], p) + noise(t / 61, 2) * 2.5;
+  const z = lerp(cm.z[0], cm.z[1], p);
+  const hw = W / (2 * z), hh = H / (2 * z);
+  const cx = Math.min(W - hw, Math.max(hw, lerp(cm.cx[0], cm.cx[1], p) + noise(t / 55, 1) * 3)), cy = Math.min(H - hh, Math.max(hh, lerp(cm.cy[0], cm.cy[1], p) + noise(t / 61, 2) * 2.5));
   const op = from < s.a ? prog(t, from, from + FADE * 2) : 1;
   const tod = s.tod ?? "gold";
   return (

@@ -146,11 +146,11 @@ export const shots1: Shot[] = [
   /* ---- the button ---- */
   S("s31", LS(86), LS(92), (t) => <g><Room t={t} tod="gold" />
     {A("jahanara", 560, 650, t, {sc: 1.6, sit: 1, face: 1, pose: sewP(t), emo: E(t, [[0, "tender"], [LS(89), "soft"], [LS(91), "tender"]]), look: [0.5, 0.9], holdL: <g transform="translate(0 6)"><Shirt s={0.8} /></g>})}
-    {A("child", 900, 975, t, {sit: 1, face: -1, pose: "lap", emo: E(t, [[0, "happy"], [LS(88), "soft"], [LS(91), "worried"]]), look: [-0.6, -0.3]})}</g>, {glow: [1495, 360], cam: cam(1.15, 1.4, 760, 700, 760, 740), tr: "fade"}),
+    {A("child", 900, 975, t, {sit: 1, face: -1, pose: "lap", emo: E(t, [[0, "happy"], [LS(88), "soft"], [LS(91), "worried"]]), look: [-0.6, -0.3]})}</g>, {glow: [1495, 360], cam: cam(1.15, 1.4, 760, 640, 760, 600), tr: "fade"}),
   S("s32", LS(92), LS(98), (t) => <g><Room t={t} tod="gold" />
     {A("jahanara", 560, 650, t, {sc: 1.6, sit: 1, face: 1, pose: t < WF(97, "মানুষের") ? sewP(t) : "lap", emo: E(t, [[0, "tender"], [LS(93), "sad"], [LS(97), "hurt"]]), look: [0.6, 0.4], holdL: <g transform="translate(0 6)"><Shirt s={0.8} /></g>})}
-    {A("child", 900, 975, t, {sit: 1, face: -1, pose: "lap", emo: E(t, [[0, "worried"], [LS(95), "sad"]]), look: [-0.6, 0.1]})}</g>, {glow: [1495, 360], cam: cam(1.5, 1.7, 740, 690, 740, 700)}),
+    {A("child", 900, 975, t, {sit: 1, face: -1, pose: "lap", emo: E(t, [[0, "worried"], [LS(95), "sad"]]), look: [-0.6, 0.1]})}</g>, {glow: [1495, 360], cam: cam(1.5, 1.7, 740, 610, 740, 600)}),
   S("s33", LS(98), LS(100), (t) => <g><Room t={t} tod="grey" />
     {A("jahanara", 560, 650, t, {sc: 1.6, sit: 1, face: 1, pose: sewP(t), emo: "tender", look: [0.5, 0.9], holdL: <g transform="translate(0 6)"><Shirt s={0.8} /></g>})}
-    {A("child", 900, 975, t, {sit: 1, face: -1, pose: "lap", emo: "sad", look: [-0.4, 0.8]})}</g>, {tod: "grey", cam: cam(1.6, 1.8, 740, 690, 700, 690)}),
+    {A("child", 900, 975, t, {sit: 1, face: -1, pose: "lap", emo: "sad", look: [-0.4, 0.8]})}</g>, {tod: "grey", cam: cam(1.6, 1.8, 740, 610, 700, 600)}),
 ];

@@ -1,0 +1,91 @@
+name: Render film
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "test (first 60s) or full", default: "test"}
+      chunks: {description: "parallel chunks", default: "20"}
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      total: ${{ steps.m.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch narration from Google Drive (never committed)
+        run: |
+          curl -sL "https://drive.usercontent.google.com/download?id=1Zdme02wPRQD3oq6dFriX-LmAIrvioOjN&export=download&confirm=t" -o narration.wav
+          ls -l narration.wav; test $(stat -c%s narration.wav) -gt 30000000
+      - run: pip install numpy
+      - name: Re-derive timeline from audio (must equal committed one)
+        run: |
+          python scripts/analyze.py narration.wav docs/script.txt /tmp/timeline.json | tail -5
+          cmp /tmp/timeline.json src/data/timeline.json && echo "timeline identical"
+      - name: Sound design + mix
+        run: python scripts/make_audio.py narration.wav src/data/timeline.json mix.wav
+      - id: m
+        run: |
+          python - <<'PY'
+          import json, os
+          tl = json.load(open('src/data/timeline.json')); total = tl['frames']
+          mode = "${{ inputs.mode }}"; n = int("${{ inputs.chunks }}")
+          end = min(total, 1440) if mode == "test" else total
+          if mode == "test": n = 3
+          step = -(-end // n); ch = [{"idx": i, "a": i*step, "b": min(end, (i+1)*step) - 1} for i in range(n) if i*step < end]
+          open(os.environ['GITHUB_OUTPUT'], 'a').write("matrix=" + json.dumps({"include": ch}) + "\ntotal=" + str(end) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: audio, path: "mix.wav\nnarration.wav", retention-days: 7}
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: package.json}
+      - name: System libs
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0t64 libgbm1 libasound2t64 libxrandr2 libxkbcommon0 libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0t64 libpango-1.0-0 libcairo2 libcups2t64 || true
+      - run: npm install --no-audit --no-fund
+      - name: Render chunk ${{ matrix.idx }} (frames ${{ matrix.a }}-${{ matrix.b }})
+        run: |
+          mkdir -p out; /usr/bin/time -v npx remotion render src/index.ts Film out/chunk-$(printf %02d ${{ matrix.idx }}).mp4 --frames=${{ matrix.a }}-${{ matrix.b }} --codec=h264 --crf=18 --muted --concurrency=4 --props='{"showBubbles":true,"withAudio":false}' 2>&1 | tail -25
+      - uses: actions/upload-artifact@v4
+        with: {name: "chunk-${{ matrix.idx }}", path: "out/chunk-*.mp4", retention-days: 7}
+  assemble:
+    needs: [prep, render]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {path: art}
+      - name: Concatenate chunks and mux audio
+        run: |
+          ls art art/*; ls art/chunk-*/chunk-*.mp4 | sort > list.txt; sed -i "s|^|file '$PWD/|; s|$|'|" list.txt; cat list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video.mp4
+          D=$(python3 -c "print(${{ needs.prep.outputs.total }}/24)")
+          ffmpeg -y -loglevel error -i video.mp4 -i art/audio/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -t $D -movflags +faststart final.mp4
+          ls -l final.mp4
+      - name: QC
+        run: python3 scripts/qc.py final.mp4 art/audio/narration.wav qc_report.md ${{ needs.prep.outputs.total }}
+      - name: Contact sheet of scene boundaries
+        run: |
+          mkdir -p qc; ffmpeg -y -loglevel error -i final.mp4 -vf "fps=1/${{ inputs.mode == 'test' && '5' || '45' }},scale=640:360,tile=3x2" qc/sheet-%02d.jpg
+          cp qc_report.md qc/
+      - uses: actions/upload-artifact@v4
+        with: {name: qc, path: qc, retention-days: 14}
+      - name: Upload final video (artifact)
+        uses: actions/upload-artifact@v4
+        with: {name: "final-${{ inputs.mode }}", path: "final.mp4\nqc_report.md", retention-days: 30}
+      - name: GitHub Release (full only)
+        if: ${{ inputs.mode == 'full' }}
+        run: |
+          cp docs/subtitles.srt Dui_Bou_Murgi.srt; cp final.mp4 Dui_Bou_Murgi_1080p.mp4
+          gh release delete v1.0 --repo ${{ github.repository }} --yes --cleanup-tag 2>/dev/null || true
+          gh release create v1.0 Dui_Bou_Murgi_1080p.mp4 Dui_Bou_Murgi.srt qc_report.md docs/transcript_timestamps.md docs/STORYBOARD.md --repo ${{ github.repository }} --title "Dui Bou Murgi - final 1080p render" --notes "Full 1920x1080 24fps render, narration-synced. See qc_report.md."

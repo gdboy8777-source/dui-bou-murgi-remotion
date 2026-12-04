@@ -181,8 +181,8 @@ export const Market: React.FC<{t: number}> = ({t}) => {
   const rx = ((t * 3.2) % 2600) - 300;
   return (
     <g>
-      <Sky tod="noon" y={700} />
-      <path d="M0,520 Q400,470 800,520 T1600,500 L1920,520 L1920,700 L0,700Z" fill="#4d7a45" opacity={0.7} filter="url(#fx-leaf)" />
+      <Sky tod="noon" y={820} />
+      <path d="M0,520 Q400,470 800,520 T1600,500 L1920,520 L1920,820 L0,820Z" fill="#4d7a45" opacity={0.7} filter="url(#fx-leaf)" />
       <Palm x={120} y={700} t={t} s={1.1} />
       {[[60, 360, 1], [760, 360, 1.1], [1500, 360, 1]].map(([x, y, s], i) => <g key={i} transform={`translate(${x} ${y}) scale(${s})`}><Tin x={0} y={0} w={420} h={90} sk={50} /><rect x={20} y={14} width={12} height={290} fill="#8a6f3a" stroke={INK} strokeWidth={3} /><rect x={388} y={14} width={12} height={290} fill="#8a6f3a" stroke={INK} strokeWidth={3} /><rect x={0} y={190} width={420} height={110} fill="#8a6540" stroke={INK} strokeWidth={4} filter="url(#fx-woodh)" /></g>)}
       <g transform="translate(820 330) scale(1.1)"><g transform="translate(60 80)"><rect x={0} y={0} width={300} height={60} fill="#fff4cf" stroke={INK} strokeWidth={4} /><text x={150} y={44} textAnchor="middle" fontFamily={BANGLA} fontWeight={700} fontSize={38} fill="#a31f1f">মুরগির দোকান</text></g></g>

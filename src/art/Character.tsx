@@ -260,10 +260,10 @@ export const Actor: React.FC<ActorProps> = (p) => {
         </defs>
         {/* ---- back layers ---- */}
         {L.hairStyle === "braid" && <g transform={`rotate(${sway * 1.5 + (p.walk ? Math.sin((p.walk.dist / S) * Math.PI * 2) * 4 * mv : 0)} -26 ${-330 + D})`}>
-          <path d={`M-30,${-352 + D} C-58,${-310 + D} -52,${-250 + D} -46,${-190 + D} C-44,${-160 + D} -50,${-130 + D} -44,${-110 + D}`} stroke={INK} strokeWidth={26} strokeLinecap="round" fill="none" />
-          <path d={`M-30,${-352 + D} C-58,${-310 + D} -52,${-250 + D} -46,${-190 + D} C-44,${-160 + D} -50,${-130 + D} -44,${-110 + D}`} stroke={hairTop} strokeWidth={22} strokeLinecap="round" fill="none" />
-          <path d={`M-30,${-352 + D} C-58,${-310 + D} -52,${-250 + D} -46,${-190 + D} C-44,${-160 + D} -50,${-130 + D} -44,${-110 + D}`} stroke="#fff" strokeOpacity={0.14} strokeWidth={22} strokeDasharray="3 9" fill="none" />
-          <circle cx={-44} cy={-108 + D} r={6} fill="#c0392b" />
+          <path d={`M-30,${-352 + D} C-58,${-310 + D} -52,${-250 + D} -46,${Math.min(-190 + D, -40)} C-44,${Math.min(-160 + D, -40)} -50,${Math.min(-130 + D, -40)} -44,${Math.min(-110 + D, -40)}`} stroke={INK} strokeWidth={26} strokeLinecap="round" fill="none" />
+          <path d={`M-30,${-352 + D} C-58,${-310 + D} -52,${-250 + D} -46,${Math.min(-190 + D, -40)} C-44,${Math.min(-160 + D, -40)} -50,${Math.min(-130 + D, -40)} -44,${Math.min(-110 + D, -40)}`} stroke={hairTop} strokeWidth={22} strokeLinecap="round" fill="none" />
+          <path d={`M-30,${-352 + D} C-58,${-310 + D} -52,${-250 + D} -46,${Math.min(-190 + D, -40)} C-44,${Math.min(-160 + D, -40)} -50,${Math.min(-130 + D, -40)} -44,${Math.min(-110 + D, -40)}`} stroke="#fff" strokeOpacity={0.14} strokeWidth={22} strokeDasharray="3 9" fill="none" />
+          <circle cx={-44} cy={Math.min(-108 + D, -40)} r={6} fill="#c0392b" />
         </g>}
         {L.hairStyle === "pony" && <path d={`M-26,${-420 + D} C-70,${-420 + D} -76,${-340 + D} -62,${-270 + D} C-58,${-300 + D} -44,${-340 + D} -30,${-368 + D}Z`} fill={hairTop} stroke={INK} strokeWidth={3} transform={`rotate(${sway * 2} -30 ${-400 + D})`} />}
         {/* legs & feet (only visible below garment) */}
