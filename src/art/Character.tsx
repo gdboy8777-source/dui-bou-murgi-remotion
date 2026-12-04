@@ -41,6 +41,7 @@ export const POSE: Record<string, PoseV> = {
   ear: {L: [8, -10], R: [142, -224], lean: 0, tilt: 8, yaw: 0.0},
   shrug: {L: [40, -50], R: [40, -50], lean: 0, tilt: 0, yaw: 0.1},
   slump: {L: [4, -4], R: [4, -4], lean: 6, tilt: 12, yaw: 0.1},
+  pat: {L: [7, -8], R: [150, -30], lean: 0, tilt: 3, yaw: 0.2},
   cradle: {L: [-22, -70], R: [-30, -95], lean: 0, tilt: 4, yaw: 0.15},
 };
 const mix = (a: number, b: number, f: number) => lerp(a, b, f);
@@ -123,6 +124,7 @@ export const headTop = (who: string, x: number, y: number, sc = 1, sit = 0) => {
   const d = Math.pow(y / 900, 1.4) * sc * LOOKS[who].h; return {x, y: y - 470 * d + sit * 150 * d};
 };
 
+export const REG: Record<string, {x: number; y: number; t: number}> = {};
 export const Actor: React.FC<ActorProps> = (p) => {
   const L = LOOKS[p.who]; const uid = useId().replace(/:/g, "");
   const t = p.t, face = p.face ?? 1;
@@ -132,6 +134,7 @@ export const Actor: React.FC<ActorProps> = (p) => {
   const talk = p.talk ?? talkAmp(t, voice);
   const sit = p.sit ?? 0; const D = sit * 150;
   const depth = Math.pow(p.y / 900, 1.4) * (p.sc ?? 1) * L.h;
+  REG[p.voice ?? p.who.replace("Old", "")] = {x: p.x, y: p.y - 470 * depth + D * depth, t: p.t};
   const mv = p.walk ? clamp(p.walk.speed / 1.4) : 0;
   // idle life
   const br = Math.sin((t * 2 * Math.PI) / 88 + (p.x % 7)) * 0.5 + 0.5;
@@ -337,7 +340,7 @@ export const Actor: React.FC<ActorProps> = (p) => {
         </g>
         <g transform={`translate(0 ${D}) rotate(${stoop * 0.9} 0 -215)`}>
           <g transform={`rotate(${headTilt} 0 -340) translate(${-yaw * 3 + (p.look ? lk[0] * 0.6 : 0)} ${noise(t / 26, 5) * 1.2 - (talk > 0.2 ? talk * 1.5 : 0)})`}>
-            <g transform={`translate(0 -52) scale(${hs})`}>
+            <g transform={`translate(0 -392) scale(${hs})`}>
               {/* back hair */}
               {L.hairStyle === "bun" && <g><circle cx={-24} cy={-62} r={23} fill={hairTop} stroke={INK} strokeWidth={3} /><circle cx={-30} cy={-68} r={8} fill="#fff" fillOpacity={0.15} /></g>}
               {(L.hairStyle === "bun" || L.hairStyle === "braid" || L.hairStyle === "pony" || L.hairStyle === "pigtail" || L.hairStyle === "bob") && <ellipse cx={0} cy={-6} rx={50} ry={56} fill={hairTop} stroke={INK} strokeWidth={3} />}
