@@ -2,14 +2,23 @@
 """Narration analysis: script-driven pause alignment (no ASR; Bengali ASR is unreliable).
 Narration audio is the master timeline. Output: src/data/timeline.json
 usage: analyze.py narration.wav script.txt out.json"""
-import wave, audioop, json, re, sys, math
+import wave, json, re, sys, math
+try:
+    import audioop
+    def rms_chunks(raw, hop):
+        return [audioop.rms(raw[i*hop*2:(i+1)*hop*2], 2) for i in range(len(raw)//(hop*2))]
+except ImportError:  # Python 3.13+
+    import numpy as np
+    def rms_chunks(raw, hop):
+        a = np.frombuffer(raw, dtype=np.int16).astype(np.float64); n = len(a)//hop
+        return np.sqrt((a[:n*hop].reshape(n, hop)**2).mean(axis=1)).astype(int).tolist()
 FPS = 24
 wav_p, script_p, out_p = sys.argv[1:4]
 w = wave.open(wav_p); SR = w.getframerate(); assert w.getnchannels() == 1 and w.getsampwidth() == 2
 raw = w.readframes(w.getnframes()); T = w.getnframes() / SR
 HOP = SR // 100  # 10 ms
 n = len(raw) // (HOP * 2)
-rms = [audioop.rms(raw[i*HOP*2:(i+1)*HOP*2], 2) for i in range(n)]
+rms = rms_chunks(raw, HOP)
 sm = [sum(rms[max(0,i-1):i+2]) / len(rms[max(0,i-1):i+2]) for i in range(n)]
 db = [20*math.log10(x+1) for x in sm]
 sd = sorted(db); floor = sd[int(.08*n)]; hi = sd[int(.92*n)]
